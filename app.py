@@ -26,6 +26,19 @@ st.markdown("Ask questions about your uploaded documents using **Google Gemini**
 # Sidebar: Configuration
 st.sidebar.header("⚙️ Configuration")
 
+# Check environment for API key first
+env_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
+if not env_api_key:
+    api_key = st.sidebar.text_input(
+        "🔑 Gemini API Key:",
+        type="password",
+        placeholder="Paste your Gemini API key here",
+        help="Get your free API key at https://aistudio.google.com"
+    )
+else:
+    api_key = env_api_key
+
 model_choice = st.sidebar.selectbox(
     "Choose Gemini Model:",
     (
@@ -47,19 +60,18 @@ answering_mode = st.sidebar.radio(
     help="Hybrid mode answers from the document first, but will also answer general questions (like 'Virat Kohli') using Gemini's world knowledge."
 )
 
+if not api_key:
+    st.info("👋 Please enter your **Gemini API Key** in the left sidebar to get started.")
+    st.stop()
+
 # Configure LLM & Embeddings (cached to avoid reloading models on every interaction)
 @st.cache_resource(show_spinner="Initializing AI models...")
-def setup_models(current_model: str):
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        st.error("Missing Gemini API Key. Please set GEMINI_API_KEY in your environment or .env file.")
-        st.stop()
-
-    Settings.llm = GoogleGenAI(model=current_model, api_key=api_key)
+def setup_models(current_model: str, key: str):
+    Settings.llm = GoogleGenAI(model=current_model, api_key=key)
     Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
     return True
 
-setup_models(model_id)
+setup_models(model_id, api_key)
 
 st.sidebar.header("📁 Document Source")
 source_option = st.sidebar.radio(
@@ -158,7 +170,6 @@ if prompt := st.chat_input("Ask a question about the document..."):
                         # Attempt automatic fallback if using standard flash
                         if model_id != "gemini-3.5-flash-lite":
                             st.info("⚠️ Gemini 3.5 Flash is experiencing high demand. Automatically falling back to Gemini 3.5 Flash-Lite...")
-                            api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
                             Settings.llm = GoogleGenAI(model="gemini-3.5-flash-lite", api_key=api_key)
                             query_engine = get_query_engine(index, answering_mode)
                             try:
