@@ -74,8 +74,7 @@ Generate and save the **Access Key ID** and **Secret Access Key**.
 1. Navigate to AWS Console -> **Amazon ECR** -> **Repositories**.
 2. Click **Create repository**.
 3. Name: `pdf-qa-app` (Visibility: Private).
-4. Copy the repository URI (e.g. `123456789012.dkr.ecr.us-east-1.amazonaws.com/pdf-qa-app`).
-
+4. Copy the repository URI: 835452161274.dkr.ecr.ap-southeast-2.amazonaws.com/ragpdf
 ---
 
 ### Step 3: Launch & Prepare AWS EC2 Instance
